@@ -13,7 +13,7 @@ Provenance and audit systems (Hi-Fi, LPM, SPADE, CamFlow) are judged by what the
 2. generates **paired executions that both act but reach different outcomes**, checks them against an **independent outcome oracle**, and **gates on event loss** so missing events are not mistaken for indistinguishability;
 3. **minimises counterexamples** (delta-debugging style) into small, reproducible reports.
 
-That is TraceVerity's gap. Houssel et al. (2026, arXiv) study kernel telemetry options for security provenance and must be read and positioned against before submission.
+That is TraceVerity's gap. Note that evaluating telemetry *for forensics* is not new in itself: Michael et al. (ACSAC 2020) test whether approximated audit logs stay forensically valid, and Mohammed et al. (2026 preprint) measure forensic sufficiency of telemetry including eBPF. TraceVerity's claim must rest on the paired-outcome / 2-safety method, not on 'first forensic evaluation of telemetry'. Houssel et al. (2026, arXiv) study kernel telemetry options for security provenance and must be read and positioned against before submission.
 
 ## Related work by theme
 
@@ -47,11 +47,24 @@ That is TraceVerity's gap. Houssel et al. (2026, arXiv) study kernel telemetry o
 - **[bilot2023]** Tristan Bilot et al. "Graph Neural Networks for Intrusion Detection: A Survey". *IEEE Access*, 2023. https://doi.org/10.1109/ACCESS.2023.3275789
 - **[yu2025pgaid]** Ziyang Yu et al. "PGAid: An Interpreter for Provenance-Based Intrusion Detection Based on DeepAid". *IEEE CSCWD*, 2025. https://doi.org/10.1109/CSCWD64889.2025.11033537
 
+### Found on Google Scholar and ACM DL (2 Dec 2026)
+- **[michael2020]** Noor Michael et al. "On the Forensic Validity of Approximated Audit Logs". *ACSAC*, 2020. https://doi.org/10.1145/3427228.3427272
+- **[inam2022config]** Muhammad Adil Inam et al. "Forensic Analysis of Configuration-based Attacks". *NDSS*, 2022. https://doi.org/10.14722/ndss.2022.23057
+- **[inam2023sok]** Muhammad Adil Inam et al. "SoK: History is a Vast Early Warning System: Auditing the Provenance of System Intrusions". *IEEE Symposium on Security and Privacy*, 2023. https://doi.org/10.1109/SP46215.2023.10179405
+- **[zipperle2022]** Michael Zipperle and others. "Provenance-based Intrusion Detection Systems: A Survey". *ACM Computing Surveys*, 2022. https://doi.org/10.1145/3539605
+- **[mohammed2026k8s]** Isah Mohammed et al. "Forensic Sufficiency in Ephemeral Kubernetes: A Controlled Multi-Layer Telemetry Study Under Workload Scaling and Active Tampering". *SSRN (not peer reviewed)*, 2026. https://doi.org/10.2139/ssrn.7389756
+
 ## IEEE Xplore search (2 Dec 2026)
 IEEE Xplore was searched through a web search restricted to ieeexplore.ieee.org (the site and its API are not reachable directly from the build environment); every hit kept above was then confirmed in OpenAlex by its DOI.
 - Query: "Linux audit eBPF provenance telemetry completeness system auditing"
 - Query: "provenance graph system audit log fidelity evaluation host intrusion detection"
 - Finding: IEEE Xplore results are provenance-based intrusion detectors that consume audit telemetry and assume it is faithful; none tested that assumption. They support TraceVerity's motivation rather than compete with it.
+
+## Google Scholar and ACM Digital Library search (2 Dec 2026)
+Google Scholar result pages were read through a web scraper; ACM DL was searched with a web search restricted to dl.acm.org. Every paper kept was confirmed in OpenAlex (title, first author, year) and its DOI recorded.
+- Query: [Google Scholar, since 2019] "Linux audit" OR eBPF telemetry provenance completeness evaluation forensic
+- Query: [ACM DL] provenance audit Linux telemetry completeness eBPF auditd evaluation (no results)
+- Finding: Important close work: Michael et al. (ACSAC 2020) ask whether *reduced/approximated* audit logs still answer forensic questions correctly, and Mohammed et al. (2026 preprint) measure forensic sufficiency of telemetry sources including eBPF under tampering. Both evaluate telemetry for forensics, so TraceVerity cannot claim to be the first to do so. What remains distinctive: the 2-safety / paired-outcome framing with an independent outcome oracle, event-loss gating and minimised counterexamples. ALASTOR (Datta et al., USENIX Security 2022) also came up but is not indexed in OpenAlex — check it by hand.
 
 ## Still to do before submission
 - [ ] Read Houssel et al. 2026 in full and state precisely how TraceVerity differs.
