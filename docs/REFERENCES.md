@@ -43,6 +43,16 @@ That is TraceVerity's gap. Houssel et al. (2026, arXiv) study kernel telemetry o
 ### Recent close work to read before claiming novelty
 - **[houssel2026]** Paul R. B. Houssel et al. "A Study of Kernel Telemetry Options for Security-Oriented Provenance". *arXiv*, 2026. https://doi.org/10.48550/arxiv.2608.11418
 
+### Found on IEEE Xplore (2 Dec 2026)
+- **[bilot2023]** Tristan Bilot et al. "Graph Neural Networks for Intrusion Detection: A Survey". *IEEE Access*, 2023. https://doi.org/10.1109/ACCESS.2023.3275789
+- **[yu2025pgaid]** Ziyang Yu et al. "PGAid: An Interpreter for Provenance-Based Intrusion Detection Based on DeepAid". *IEEE CSCWD*, 2025. https://doi.org/10.1109/CSCWD64889.2025.11033537
+
+## IEEE Xplore search (2 Dec 2026)
+IEEE Xplore was searched through a web search restricted to ieeexplore.ieee.org (the site and its API are not reachable directly from the build environment); every hit kept above was then confirmed in OpenAlex by its DOI.
+- Query: "Linux audit eBPF provenance telemetry completeness system auditing"
+- Query: "provenance graph system audit log fidelity evaluation host intrusion detection"
+- Finding: IEEE Xplore results are provenance-based intrusion detectors that consume audit telemetry and assume it is faithful; none tested that assumption. They support TraceVerity's motivation rather than compete with it.
+
 ## Still to do before submission
 - [ ] Read Houssel et al. 2026 in full and state precisely how TraceVerity differs.
 - [ ] Search for *differential testing of audit/telemetry*, *eBPF security monitoring evasion* and *syscall tracing completeness* (USENIX Security, CCS, NDSS, S&P, RAID, DIMVA, FSI:DI, 2019–2026).
