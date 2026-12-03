@@ -23,7 +23,7 @@
 \maketitle
 
 \begin{abstract}
-Forensic investigators rely on host telemetry such as the Linux Audit subsystem and eBPF-based monitors to reconstruct what happened on a system. That reconstruction is only sound if different real outcomes produce different telemetry. Known exceptions, such as time-of-check to time-of-use races in system-call tracing, were each found by hand. This paper presents TraceVerity, a systematic method for finding such blind spots. TraceVerity generates pairs of executions that both act but reach different real outcomes, as judged by an oracle that is independent of the telemetry. It then asks whether the recorded telemetry can tell the two executions apart, which is a two-safety (diagnosability) question. Captures that lost events are refused rather than judged, and every blind pair is shrunk by delta debugging to a minimal, reproducible counterexample. The result is a catalogue of blind spots with minimal reproducers for Linux Audit and eBPF side by side. This draft formalises the method and describes the implemented parser, loss gate and differential check. Captures from real virtual machines, including an automatic rediscovery of a known blind spot as a validity check, are pending.
+Forensic investigators rely on host telemetry such as the Linux Audit subsystem and eBPF-based monitors to reconstruct what happened on a system. That reconstruction is only sound if different real outcomes produce different telemetry. Known exceptions, such as time-of-check to time-of-use races in system-call tracing, were each found by hand. This paper presents TraceVerity, a systematic method for finding such blind spots. TraceVerity generates pairs of executions that both act but reach different real outcomes, as judged by an oracle that is independent of the telemetry. It then asks whether the recorded telemetry can tell the two executions apart, which is a two-safety (diagnosability) question. Captures that lost events are refused rather than judged, and every blind pair is shrunk by delta debugging to a 1-minimal, reproducible counterexample. Observations are compared after consistent renaming of run-specific identifiers, at three strengths (record content, causal order, full sequence), so that normalisation cannot hide information an investigator could use. The intended result is a catalogue of blind spots with reproducers for Linux Audit and eBPF side by side. This draft formalises the method and describes the implemented parser, loss gate and differential check. Captures from real virtual machines, including an automatic rediscovery of a known blind spot as a validity check, are pending.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -40,7 +40,7 @@ We frame telemetry reliability as diagnosability: a recorder is diagnosable for 
 \textbf{Contributions} (candidate claims; see Section~\ref{sec:related} for the limits of the search):
 \begin{enumerate}
 \item A formulation of forensic telemetry reliability as a two-safety diagnosability property over \emph{outcome-differing} execution pairs, with an explicit inconclusive verdict for lossy captures (Section~\ref{sec:formal}).
-\item A method that generates such pairs, judges outcomes with an oracle independent of the telemetry, refuses lossy captures, and shrinks blind pairs to minimal reproducers (Section~\ref{sec:method}).
+\item A method that generates such pairs, judges outcomes with an oracle independent of the telemetry, refuses lossy captures, and shrinks blind pairs to 1-minimal reproducers (Section~\ref{sec:method}).
 \item An open-source implementation for Linux Audit and eBPF (Section~\ref{sec:impl}).
 \item An evaluation plan (E1--E15) that first requires the automatic rediscovery of a known hand-found blind spot before any new blind spot is claimed (Section~\ref{sec:eval}).
 \end{enumerate}
@@ -53,12 +53,18 @@ We frame telemetry reliability as diagnosability: a recorder is diagnosable for 
 \textbf{What TraceVerity tests.} TraceVerity tests the recorder as configured, under a given rule set. A blind spot found under one configuration is a property of that configuration, and the paper reports the configuration with every result.
 
 \section{Formal Model}\label{sec:formal}
-\begin{definition}[Projected observation]
-Let a capture of execution $x$ be a sequence of records. The projected observation $\pi(x)$ is the multiset of records with volatile fields removed (timestamps, serials, process and inode numbers, and similar), so that identical behaviour in two runs yields identical observations.
+\begin{definition}[Canonical observation]
+Let a capture of execution $x$ be a sequence of records $r_1,\dots,r_m$. The canonical capture $\kappa(x)$ keeps every field and the order of records, with two rewrites only: (i)~run-specific identifiers (process IDs, inode numbers, event serials, file-descriptor numbers) are replaced by consistent renaming, so the first PID seen becomes $P_1$, the second $P_2$, and so on, which preserves which records share an actor or object; (ii)~absolute timestamps are replaced by their rank and by differences from the first record, which preserves order and spacing.
 \end{definition}
+Each rewrite is listed field by field in a published canonicalisation table, with the reason it cannot by itself reveal the outcome. \TBM{canonicalisation table per recorder.}
+\begin{definition}[Equivalence strengths]
+Two canonical captures are compared at three strengths: $\pi_{\mathrm{set}}$, equality of the multisets of records (content only); $\pi_{\mathrm{po}}$, equality of the causal partial order (records related by shared actor or object, ordered within each); and $\pi_{\mathrm{seq}}$, equality of the full sequences. Any distinction under a weaker relation implies one under the stronger relations, so a pair blind under $\pi_{\mathrm{seq}}$ is blind under all three.
+\end{definition}
+A blind spot is reported at the strongest relation under which the pair is still blind; only a pair blind under $\pi_{\mathrm{seq}}$ is called blind without qualification. Below, $\pi$ stands for any of the three.
 \begin{definition}[Outcome oracle]
-An oracle $\omega(x)$ computes the real effect of $x$, such as hashes of the affected file-system objects, from state captured outside the audited process tree and independently of the telemetry.
+An oracle $\omega(x)$ computes the real effect of $x$ from a disk snapshot taken by the hypervisor after the guest has been paused, so that no process in the guest, privileged or not, can alter its input. The outcome model records, for every object the program names and for its parent directories: content hash, size, mode, owner, ACLs, extended attributes, link count and link target, and directory entries.
 \end{definition}
+Effects outside this model (for example network traffic, or data held only in open descriptors when the guest is paused) are out of scope and are listed as such.
 \begin{definition}[Diagnosability for a pair]
 A recorder is \emph{diagnosable} for pair $(a,b)$ if $\omega(a)\neq\omega(b)\Rightarrow\pi(a)\neq\pi(b)$. A pair with $\omega(a)\neq\omega(b)$ and $\pi(a)=\pi(b)$ is a \emph{blind pair}.
 \end{definition}
@@ -74,31 +80,32 @@ Because the property relates two executions, it is a two-safety hyperproperty~\c
 The last verdict prevents event loss from producing false blind spots, or false distinctions.
 
 \begin{proposition}
-If both captures pass the loss gate and $\pi$ removes only fields that do not depend on the outcome, then a \emph{blind} verdict means that no analysis reading $\pi$ alone can determine which of the two outcomes occurred.
+If both captures pass the loss gate, the canonicalisation is outcome-independent as stated in its table, and $\pi(a)=\pi(b)$ under the chosen strength, then a \emph{blind} verdict means that no analysis reading $\pi$ alone can determine which of the two outcomes occurred.
 \end{proposition}
 \longonly{\emph{Proof sketch.} Any analysis is a function $f$ of $\pi(x)$. Since $\pi(a)=\pi(b)$, $f(\pi(a))=f(\pi(b))$, but $\omega(a)\neq\omega(b)$. \hfill$\square$\par}
+This proposition follows directly from the definitions and is not itself a contribution. The contributions are the generator that finds such pairs, the canonicalisation that keeps them from being artefacts, and the empirical catalogue.
 
 \section{Method}\label{sec:method}
-\textbf{Pair generation.} Programs are lists of actions, starting with file-system operations: open, write, rename, unlink and chmod. The generator produces pairs that share a prefix and differ in one parameter or interleaving, so that both runs act but their outcomes differ.
+\textbf{Pair generation.} Programs are lists of actions, starting with file-system operations: open, write, rename, unlink and chmod. The generator produces pairs that share a prefix and differ in one parameter, so that both runs act but their outcomes differ. A second action family, needed to reach races such as the Phantom attack, runs two threads, one making the system call and one rewriting its user-memory argument buffer, with the delay between them swept over a range; pairs differ in that delay. \TBM{show the generator can produce the Phantom pattern before E1 is run.}
 \textbf{Execution and oracle.} Each run executes in a fresh virtual machine snapshot. The oracle hashes the affected objects from outside the audited process tree after the run.
-\textbf{Loss gate.} A capture is rejected if the kernel's lost counter increased during the run, if event serials have gaps, or if any line cannot be parsed.
+\textbf{Loss gate.} Each recorder has its own loss detector, and all detectors feed one verdict: \emph{complete}, \emph{lossy} or \emph{unknown}. For Linux Audit: the kernel lost counter, the backlog counter, serial gaps and unparseable lines. For eBPF collectors: ring-buffer and per-CPU perf-buffer drop counters, user-space queue overflow, map-capacity errors and collector errors, plus a per-run sequence number written by the probe itself. A capture is judged only when its verdict is complete. A complete capture is not proof that the recorder saw everything: a hook the recorder never attaches to loses nothing and still records nothing, which is a blind spot, not a loss.
 \textbf{Differential check.} The check compares $\pi(a)$ and $\pi(b)$ for Audit and for eBPF separately, and assigns a verdict.
-\textbf{Minimisation.} Delta debugging over the differing action lists~\cite{zeller2002} shrinks each blind pair to a smallest pair that is still blind. The minimal pair is the reported reproducer.
+\textbf{Minimisation.} Delta debugging over the differing action lists~\cite{zeller2002} shrinks each blind pair to a pair that is still blind and from which no single action can be removed while staying blind (1-minimal). Delta debugging does not guarantee the globally smallest pair. The 1-minimal pair is the reported reproducer.
 
 \section{Implementation}\label{sec:impl}
 TraceVerity is an open-source Python package. Implemented and tested so far:
 \begin{itemize}
 \item a raw Linux Audit parser that groups records by serial, decodes hex fields and reports malformed lines and serial gaps;
-\item the event-loss gate;
-\item the projection;
+\item the Linux Audit part of the loss gate (the eBPF detectors are not yet built);
+\item a first projection that drops volatile fields and compares multisets (to be replaced by the canonical observation and the three equivalence strengths above);
 \item the four-verdict differential check.
 \end{itemize}
 In progress (queue tasks~2--6): the minimiser, the pair generator, the oracle, the Audit collector harness and the eBPF collector with the same event schema. \TBM{versions, lines of code, artifact DOI.}
 
 \section{Evaluation Plan}\label{sec:eval}
 \textbf{Validity first.} Before any new blind spot is claimed, TraceVerity must automatically rediscover a known hand-found blind spot, such as a Phantom-style argument race or a missing write payload, from generated pairs.
-\textbf{Experiments E1--E15.} These cover the action families, recorder configurations (default and hardened Audit rules; eBPF monitors), load levels that trigger event loss, and the minimiser's reduction ratio. \TBM{E1--E15 specification; E4 and E15 to be aligned with the oracle design.}
-\textbf{Metrics.} We report blind pairs per thousand generated pairs, the fraction of inconclusive captures, the size of minimal reproducers and time to first blind pair, each with 95\% confidence intervals over at least three independent campaigns.
+\textbf{Experiments E1--E15.} These cover the action families, recorder configurations (default and hardened Audit rules; eBPF monitors), at least two kernel versions, load levels that trigger event loss, each equivalence strength, and the minimiser's reduction ratio. \TBM{E1--E15 specification; E4 and E15 to be aligned with the oracle design.}
+\textbf{Metrics.} We report blind pairs per thousand generated pairs, the fraction of inconclusive captures, the size of 1-minimal reproducers and time to first blind pair, each with 95\% confidence intervals over at least three independent campaigns.
 
 \begin{table}[t]
 \caption{Planned headline results (placeholders, no data yet).}\label{tab:res}
@@ -119,9 +126,9 @@ eBPF monitor & \TBM{} & \TBM{} & \TBM{}\\
 
 \textbf{Threats to validity.}
 \begin{itemize}
-\item \emph{Construct:} the projection might remove a field that does reveal the outcome, creating false blind pairs. Every reported blind pair is therefore re-checked with the full, unprojected records.
+\item \emph{Construct:} canonicalisation might hide a field that does reveal the outcome, creating false blind pairs. Every reported blind pair is therefore re-checked on the raw records, and reported with the strongest equivalence under which it stays blind.
 \item \emph{Internal:} oracle errors are controlled by computing the oracle outside the audited tree and validating it on pairs with known outcomes.
-\item \emph{External:} results hold for the kernel versions and rule sets tested.
+\item \emph{External:} results hold for the kernel versions and rule sets tested. The adversary is assumed not to tamper with the kernel or recorder configuration, which limits the scope of every result.
 \item \emph{Conclusion:} confidence intervals are computed over independent campaigns.
 \end{itemize}
 
