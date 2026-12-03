@@ -4,8 +4,11 @@ Venue: IEEE TIFS (alternative IEEE TDSC); Keshav decided 4 Dec 2026 that all pap
 
 | Item | Status |
 |---|---|
-| Official template and page limit applied | ❌ – apply IEEEtran journal template; confirm TIFS page limit |
-| Anonymisation (if double-blind) | ❌ – depends on venue |
+| Official template and page limit applied (TIFS: IEEEtran journal, 10-pt; ≤13 pages first submission, ≤16 revised; supplementary ≤6 pages) | ❌ – apply when the paper skeleton is written (see docs/paper/IEEE_AUTHOR_GUIDELINES.md) |
+| Abstract 150–250 words, no abbreviations, equations or references | ❌ |
+| EDICS categories chosen | ❌ |
+| AI-generated content disclosed in Acknowledgments | ❌ |
+| Anonymisation | ✅ not required – TIFS uses single-anonymized review |
 | Novelty claim against closest prior work (ProvMark; Michael et al. 2020; Mohammed et al. 2026; Houssel et al. 2026) | ❌ – task 9 |
 | Complete related work | ❌ – task 9 (current list in docs/REFERENCES.md is targeted, not systematic) |
 | Threat model and assumptions (what the investigator sees, oracle independence, kernel trust) | ❌ – task 8 |
