@@ -1,7 +1,7 @@
 # AUTOPILOT — TraceVerity
 ## Queue
-- [ ] Target venue: proposed IEEE Transactions on Information Forensics and Security (Q1, rolling submission, IEEE double-column template, regular-paper page limit to confirm, single-anonymous) – alternative Forensic Science International: Digital Investigation (DFRWS) – BLOCKED: needs Keshav – confirm target venue (project deadline 15 Apr 2027)
-- [ ] Readiness: draft
+Target venue: IEEE Transactions on Information Forensics and Security (TIFS, Q1, rolling); alternative IEEE TDSC. IEEE double-column template (IEEEtran journal mode); page limit and blind/single-anonymous rule to confirm from the official author guidelines. Keshav decided 4 Dec 2026: all papers go to IEEE venues.
+Readiness: draft
 - [x] 1. Core: raw Linux Audit parser (event grouping, hex decoding, bad-line reporting, serial gaps), event-loss gate, paired differential check with verdicts distinguished / blind / inconclusive / not_applicable, tests, CI
 - [ ] 2. Counterexample minimiser: delta-debugging (ddmin) over the paired programs' action lists so a BLIND pair shrinks to the smallest pair that is still blind; tests on synthetic action lists
 - [ ] 3. Paired-execution generator spec + generator for file-system actions (open/write/rename/unlink/chmod) where both runs act but outcomes differ; property tests

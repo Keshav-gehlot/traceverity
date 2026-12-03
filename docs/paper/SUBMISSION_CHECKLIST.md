@@ -1,10 +1,10 @@
 # Submission checklist – TraceVerity
 
-Venue: not confirmed (proposed IEEE TIFS; alternative FSI: Digital Investigation). ✅ done · ❌ missing (task that fixes it) · ⏳ waiting on real experiments.
+Venue: IEEE TIFS (alternative IEEE TDSC); Keshav decided 4 Dec 2026 that all papers go to IEEE. ✅ done · ❌ missing (task that fixes it) · ⏳ waiting on real experiments.
 
 | Item | Status |
 |---|---|
-| Official template and page limit applied | ❌ – confirm venue (AUTOPILOT queue: Target venue) |
+| Official template and page limit applied | ❌ – apply IEEEtran journal template; confirm TIFS page limit |
 | Anonymisation (if double-blind) | ❌ – depends on venue |
 | Novelty claim against closest prior work (ProvMark; Michael et al. 2020; Mohammed et al. 2026; Houssel et al. 2026) | ❌ – task 9 |
 | Complete related work | ❌ – task 9 (current list in docs/REFERENCES.md is targeted, not systematic) |
