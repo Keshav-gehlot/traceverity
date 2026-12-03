@@ -1,0 +1,145 @@
+% TraceVerity -- first base draft (3 Dec 2026). IEEEtran journal (IEEE TIFS).
+% Full: pdflatex/bibtex as usual. Condensed: pdflatex -jobname=traceverity-short "\def\SHORT{}\input{traceverity}"
+\documentclass[journal]{IEEEtran}
+\usepackage[nocompress]{cite}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,xcolor,url}
+\usepackage[hidelinks]{hyperref}
+\newif\ifshortversion
+\ifdefined\SHORT\shortversiontrue\fi
+\newcommand{\longonly}[1]{\ifshortversion\else #1\fi}
+\newcommand{\shortonly}[1]{\ifshortversion #1\fi}
+\newcommand{\TBM}[1]{\textcolor{red}{\textbf{[TBM: #1]}}}
+\newcommand{\CN}{\textcolor{red}{\textbf{[CITATION NEEDED]}}}
+\newcommand{\KG}[1]{\textcolor{blue}{\textbf{[Keshav: #1]}}}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+\title{Semantic Differential Testing of Linux Security Telemetry for Forensic Evidence Reliability}
+\author{Keshav~Gehlot%
+\thanks{K. Gehlot is with the SRM Institute of Science and Technology, Kattankulathur, Chennai, India. \KG{department, e-mail}.}}
+\markboth{IEEE Transactions on Information Forensics and Security -- first base draft, not for submission}{Gehlot: Semantic Differential Testing of Linux Security Telemetry}
+\maketitle
+
+\begin{abstract}
+Forensic investigators rely on host telemetry such as the Linux Audit subsystem and eBPF-based monitors to reconstruct what happened on a system. That reconstruction is only sound if different real outcomes produce different telemetry. Known exceptions, such as time-of-check to time-of-use races in system-call tracing, were each found by hand. This paper presents TraceVerity, a systematic method for finding such blind spots. TraceVerity generates pairs of executions that both act but reach different real outcomes, as judged by an oracle that is independent of the telemetry. It then asks whether the recorded telemetry can tell the two executions apart, which is a two-safety (diagnosability) question. Captures that lost events are refused rather than judged, and every blind pair is shrunk by delta debugging to a minimal, reproducible counterexample. The result is a catalogue of blind spots with minimal reproducers for Linux Audit and eBPF side by side. This draft formalises the method and describes the implemented parser, loss gate and differential check. Captures from real virtual machines, including an automatic rediscovery of a known blind spot as a validity check, are pending.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Digital forensics, audit logging, Linux Audit, eBPF, differential testing, hyperproperties, provenance.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{H}{ost} telemetry is evidence. Provenance-based investigation and intrusion detection systems reconstruct attacks from audit records~\cite{king2003backtracking,ma2016protracer,hassan2018,milajerdi2019holmes,inam2023sok}, and their conclusions are only as reliable as the records they read. If two executions with different real effects, for example a file overwritten versus left intact, produce identical telemetry, then no analysis built on that telemetry can tell an investigator which one happened.
+
+Such blind spots exist. The ``Phantom attack'' showed that a race between when arguments are read for tracing and when the kernel uses them lets a process make Falco, eBPF probes and auditd record arguments the kernel never acted on~\CN. Michael et al.\ showed that approximated audit logs can lose forensic validity~\cite{michael2020}. ProvMark benchmarks what provenance recorders capture for a given behaviour~\cite{chan2019provmark}. Each of these either found a single blind spot by hand or compared recorders on behaviour chosen in advance. None \emph{searches} for executions whose outcomes differ but whose telemetry is the same.
+
+We frame telemetry reliability as diagnosability: a recorder is diagnosable for a pair of executions if different outcomes imply different observations. This is a two-safety hyperproperty~\cite{clarkson2010,terauchi2005,barthe2004}, close to diagnosability of discrete-event systems~\cite{sampath1995}, and it can be tested by running pairs. TraceVerity applies differential testing~\cite{mckeeman1998} with an independent outcome oracle and minimises counterexamples by delta debugging~\cite{zeller2002}.
+
+\textbf{Contributions} (candidate claims; see Section~\ref{sec:related} for the limits of the search):
+\begin{enumerate}
+\item A formulation of forensic telemetry reliability as a two-safety diagnosability property over \emph{outcome-differing} execution pairs, with an explicit inconclusive verdict for lossy captures (Section~\ref{sec:formal}).
+\item A method that generates such pairs, judges outcomes with an oracle independent of the telemetry, refuses lossy captures, and shrinks blind pairs to minimal reproducers (Section~\ref{sec:method}).
+\item An open-source implementation for Linux Audit and eBPF (Section~\ref{sec:impl}).
+\item An evaluation plan (E1--E15) that first requires the automatic rediscovery of a known hand-found blind spot before any new blind spot is claimed (Section~\ref{sec:eval}).
+\end{enumerate}
+
+\section{Background and Threat Model}\label{sec:background}
+\textbf{Linux telemetry.} The Linux Audit subsystem emits records grouped by event serial, for example \texttt{SYSCALL}, \texttt{PATH}, \texttt{CWD} and \texttt{PROCTITLE}, and reports a kernel \emph{lost} counter when its backlog overflows. eBPF-based monitors attach programs to tracepoints or kprobes and emit their own event schemas~\CN. Whole-system provenance recorders build on similar hooks~\cite{pohly2012hifi,gehani2012spade,bates2015lpm,pasquier2017camflow}.
+
+\textbf{Setting.} The investigator reads telemetry after the fact. The adversary controls an unprivileged or privileged process on the host and wants an action to look like a different action, or like no action, in the telemetry. The adversary does not tamper with the kernel or the recorder configuration. Tampering of that kind is a separate problem addressed by tamper-evident auditing.
+
+\textbf{What TraceVerity tests.} TraceVerity tests the recorder as configured, under a given rule set. A blind spot found under one configuration is a property of that configuration, and the paper reports the configuration with every result.
+
+\section{Formal Model}\label{sec:formal}
+\begin{definition}[Projected observation]
+Let a capture of execution $x$ be a sequence of records. The projected observation $\pi(x)$ is the multiset of records with volatile fields removed (timestamps, serials, process and inode numbers, and similar), so that identical behaviour in two runs yields identical observations.
+\end{definition}
+\begin{definition}[Outcome oracle]
+An oracle $\omega(x)$ computes the real effect of $x$, such as hashes of the affected file-system objects, from state captured outside the audited process tree and independently of the telemetry.
+\end{definition}
+\begin{definition}[Diagnosability for a pair]
+A recorder is \emph{diagnosable} for pair $(a,b)$ if $\omega(a)\neq\omega(b)\Rightarrow\pi(a)\neq\pi(b)$. A pair with $\omega(a)\neq\omega(b)$ and $\pi(a)=\pi(b)$ is a \emph{blind pair}.
+\end{definition}
+Because the property relates two executions, it is a two-safety hyperproperty~\cite{clarkson2010}. A single blind pair is a finite counterexample, which is why testing can refute the property, although it can never prove it.
+
+\textbf{Verdicts.} For each pair the implementation returns one of four verdicts:
+\begin{itemize}
+\item \emph{distinguished}: the outcomes differ and the observations differ;
+\item \emph{blind}: the outcomes differ but the observations are equal;
+\item \emph{not applicable}: the oracle reports equal outcomes;
+\item \emph{inconclusive}: either capture failed the loss gate.
+\end{itemize}
+The last verdict prevents event loss from producing false blind spots, or false distinctions.
+
+\begin{proposition}
+If both captures pass the loss gate and $\pi$ removes only fields that do not depend on the outcome, then a \emph{blind} verdict means that no analysis reading $\pi$ alone can determine which of the two outcomes occurred.
+\end{proposition}
+\longonly{\emph{Proof sketch.} Any analysis is a function $f$ of $\pi(x)$. Since $\pi(a)=\pi(b)$, $f(\pi(a))=f(\pi(b))$, but $\omega(a)\neq\omega(b)$. \hfill$\square$\par}
+
+\section{Method}\label{sec:method}
+\textbf{Pair generation.} Programs are lists of actions, starting with file-system operations: open, write, rename, unlink and chmod. The generator produces pairs that share a prefix and differ in one parameter or interleaving, so that both runs act but their outcomes differ.
+\textbf{Execution and oracle.} Each run executes in a fresh virtual machine snapshot. The oracle hashes the affected objects from outside the audited process tree after the run.
+\textbf{Loss gate.} A capture is rejected if the kernel's lost counter increased during the run, if event serials have gaps, or if any line cannot be parsed.
+\textbf{Differential check.} The check compares $\pi(a)$ and $\pi(b)$ for Audit and for eBPF separately, and assigns a verdict.
+\textbf{Minimisation.} Delta debugging over the differing action lists~\cite{zeller2002} shrinks each blind pair to a smallest pair that is still blind. The minimal pair is the reported reproducer.
+
+\section{Implementation}\label{sec:impl}
+TraceVerity is an open-source Python package. Implemented and tested so far:
+\begin{itemize}
+\item a raw Linux Audit parser that groups records by serial, decodes hex fields and reports malformed lines and serial gaps;
+\item the event-loss gate;
+\item the projection;
+\item the four-verdict differential check.
+\end{itemize}
+In progress (queue tasks~2--6): the minimiser, the pair generator, the oracle, the Audit collector harness and the eBPF collector with the same event schema. \TBM{versions, lines of code, artifact DOI.}
+
+\section{Evaluation Plan}\label{sec:eval}
+\textbf{Validity first.} Before any new blind spot is claimed, TraceVerity must automatically rediscover a known hand-found blind spot, such as a Phantom-style argument race or a missing write payload, from generated pairs.
+\textbf{Experiments E1--E15.} These cover the action families, recorder configurations (default and hardened Audit rules; eBPF monitors), load levels that trigger event loss, and the minimiser's reduction ratio. \TBM{E1--E15 specification; E4 and E15 to be aligned with the oracle design.}
+\textbf{Metrics.} We report blind pairs per thousand generated pairs, the fraction of inconclusive captures, the size of minimal reproducers and time to first blind pair, each with 95\% confidence intervals over at least three independent campaigns.
+
+\begin{table}[t]
+\caption{Planned headline results (placeholders, no data yet).}\label{tab:res}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Recorder / config & Blind / 1k pairs & Inconclusive & Min.\ size\\
+\midrule
+Audit (default) & \TBM{} & \TBM{} & \TBM{}\\
+Audit (hardened) & \TBM{} & \TBM{} & \TBM{}\\
+eBPF monitor & \TBM{} & \TBM{} & \TBM{}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Threats to Validity}\label{sec:disc}
+\textbf{Limits of testing.} Finding no blind pair shows nothing about pairs that were not generated. Results are reported as ``found under this generator and configuration''.
+
+\textbf{Threats to validity.}
+\begin{itemize}
+\item \emph{Construct:} the projection might remove a field that does reveal the outcome, creating false blind pairs. Every reported blind pair is therefore re-checked with the full, unprojected records.
+\item \emph{Internal:} oracle errors are controlled by computing the oracle outside the audited tree and validating it on pairs with known outcomes.
+\item \emph{External:} results hold for the kernel versions and rule sets tested.
+\item \emph{Conclusion:} confidence intervals are computed over independent campaigns.
+\end{itemize}
+
+\section{Related Work}\label{sec:related}
+\textbf{Provenance capture and benchmarking.} Whole-system recorders~\cite{pohly2012hifi,gehani2012spade,bates2015lpm,pasquier2017camflow} and ProvMark~\cite{chan2019provmark} capture and compare provenance. ProvMark compares recorders' outputs for the \emph{same} behaviour and has no outcome oracle. Houssel et al.\ study kernel telemetry options for security provenance~\cite{houssel2026}.
+\textbf{Forensic validity of telemetry.} Michael et al.\ assess approximated audit logs~\cite{michael2020}. Mohammed et al.\ (a preprint, not peer reviewed) measure forensic sufficiency in Kubernetes~\cite{mohammed2026k8s}. Inam et al.\ study configuration-based attacks and survey provenance auditing~\cite{inam2022config,inam2023sok}.
+\textbf{Users of telemetry.} These include attack investigation and provenance-based detection~\cite{king2003backtracking,ma2016protracer,hassan2018,milajerdi2019holmes,zipperle2022,bilot2023,yu2025pgaid}.
+\textbf{Novelty boundary.} Targeted searches (OpenAlex, IEEE Xplore, Google Scholar, ACM DL; 2--4 Dec 2026) found no method that generates outcome-differing pairs to test telemetry. This was not a systematic review. If such work exists, the contribution narrows to the eBPF-versus-Audit comparison, the loss gate and the minimiser.
+
+\section{Ethical Considerations}
+All experiments run in isolated virtual machines owned by the author. Each blind spot is a potential evasion technique, so it is reported to the maintainers of the affected monitor, under that project's security policy, with a 90-day default embargo before publication. Probe programs are released only as minimal reproducers, not as ready-made evasion tools. No personal data is processed. \KG{cite the ethics committee's written confirmation (docs/ethics/) and the disclosure dates.}
+
+\section{Conclusion}
+TraceVerity turns the question ``can this telemetry tell me what happened?'' into a testable two-safety property and searches for counterexamples automatically. The next step is the real-VM campaign, beginning with the rediscovery of a known blind spot.
+
+\section*{Acknowledgment}
+\textbf{Use of AI-generated content.} Claude (Anthropic) was used to draft the text of all sections of this manuscript from the author's project notes, and to write parts of the TraceVerity code and tests. The author reviewed, edited and takes responsibility for all content. \KG{confirm before submission; funding; conflicts of interest: none [confirm].}
+
+\bibliographystyle{IEEEtran}
+\bibliography{../references}
+\end{document}
