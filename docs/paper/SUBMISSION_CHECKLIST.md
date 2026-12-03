@@ -4,6 +4,7 @@ Venue: IEEE TIFS (alternative IEEE TDSC); Keshav decided 4 Dec 2026 that all pap
 
 | Item | Status |
 |---|---|
+| Length: full version ≤11 pages and condensed version 7–8 pages both build from one source (`\longonly`/`\shortonly`); page counts recorded here – see PAPER_LENGTH_PLAN.md | ❌ |
 | Official template and page limit applied (TIFS: IEEEtran journal, 10-pt; ≤13 pages first submission, ≤16 revised; supplementary ≤6 pages) | ❌ – apply when the paper skeleton is written (see docs/paper/IEEE_AUTHOR_GUIDELINES.md) |
 | Abstract 150–250 words, no abbreviations, equations or references | ❌ |
 | EDICS categories chosen | ❌ |

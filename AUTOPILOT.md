@@ -1,6 +1,6 @@
 # AUTOPILOT — TraceVerity
 ## Queue
-Target venue: IEEE Transactions on Information Forensics and Security (TIFS, Q1, rolling; IEEEtran journal, 10-pt double column; ≤13 pages first submission / ≤16 revised, all references included; abstract 150–250 words; single-anonymized review, no anonymisation; EDICS required) – rules in docs/paper/IEEE_AUTHOR_GUIDELINES.md (read 4 Dec 2026); alternative IEEE TDSC.
+Target venue: IEEE Transactions on Information Forensics and Security (TIFS, Q1, rolling; IEEEtran journal, 10-pt double column; ≤13 pages first submission / ≤16 revised, all references included; abstract 150–250 words; single-anonymized review, no anonymisation; EDICS required) – rules in docs/paper/IEEE_AUTHOR_GUIDELINES.md (read 4 Dec 2026); alternative IEEE TDSC. Length: full ≤11 pages + condensed 7–8-page version (PAPER_LENGTH_PLAN.md).
 Readiness: draft
 - [x] 1. Core: raw Linux Audit parser (event grouping, hex decoding, bad-line reporting, serial gaps), event-loss gate, paired differential check with verdicts distinguished / blind / inconclusive / not_applicable, tests, CI
 - [ ] 2. Counterexample minimiser: delta-debugging (ddmin) over the paired programs' action lists so a BLIND pair shrinks to the smallest pair that is still blind; tests on synthetic action lists
