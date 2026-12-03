@@ -29,8 +29,8 @@ Test whether Linux security telemetry (Linux Audit, eBPF) records what actually 
 - **Stop/go gate: 21 Feb 2027.**
 - **Deadline: 15 Apr 2027.**
 
-## Status (2 Dec 2026)
-- Repository is empty; the nightly research run will create the AUTOPILOT.md queue on its first visit.
+## Status (4 Dec 2026)
+- Python package `traceverity`: Linux Audit parser, event-loss gate and paired differential check, 18 tests on synthetic auditd-format fixtures, CI. Queue in AUTOPILOT.md; checklist in docs/paper/SUBMISSION_CHECKLIST.md. No real captures yet (needs a Linux VM).
 - Target publication venue not chosen yet: the agent will propose a Q1/Q2 venue and ask Keshav to confirm.
 
 ## Publication standard

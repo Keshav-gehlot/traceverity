@@ -1,0 +1,6 @@
+type=SYSCALL msg=audit(1764800000.100:2001): arch=c000003e syscall=257 success=yes exit=3 a0=ffffff9c a1=7ffd1 a2=241 a3=1b6 items=2 ppid=900 pid=901 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=3 comm="tv-writer" exe="/opt/tv/tv-writer" key="tv"
+type=CWD msg=audit(1764800000.100:2001): cwd="/tmp/tv"
+type=PATH msg=audit(1764800000.100:2001): item=0 name="/tmp/tv/" inode=101 dev=fd:00 mode=041777 ouid=0 ogid=0 rdev=00:00 nametype=PARENT
+type=PATH msg=audit(1764800000.100:2001): item=1 name="/tmp/tv/target" inode=102 dev=fd:00 mode=0100644 ouid=1000 ogid=1000 rdev=00:00 nametype=NORMAL
+type=PROCTITLE msg=audit(1764800000.100:2001): proctitle=2F6F70742F74762F74762D777269746572002F746D702F74762F746172676574
+type=EOE msg=audit(1764800000.100:2001):
