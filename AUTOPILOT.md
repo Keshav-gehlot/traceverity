@@ -12,5 +12,7 @@
 - [ ] 8. Formal section: diagnosability as a 2-safety hyperproperty; definitions match the code's verdicts
 - [ ] 9. Position against ProvMark (Middleware 2019), Michael et al. (ACSAC 2020), Mohammed et al. 2026 and Houssel et al. 2026 after reading them in full
 - [ ] 10. BLOCKED: needs Keshav – a Linux VM (local, no paid cloud) with auditd and eBPF to run real captures — VM harness and all real experiments
+- [ ] 11. Novelty (docs/NOVELTY.md): validity experiment – the method must automatically rediscover a known hand-found blind spot (Phantom-style TOCTOU race or missing write payload) before any new-blind-spot claim.
+- [ ] 12. Novelty: read ProvMark, Michael et al. 2020, Mohammed et al. 2026, Houssel et al. 2026 and the Phantom attack material in full; refresh the prior-art search; apply the kill criterion.
 ## Run log
 - 2026-12-04 (IST) · research · Created Python package `traceverity`: Linux Audit raw-log parser, event-loss gate (kernel lost counter + serial gaps + unparsed lines), paired differential check (2-safety question) with volatile-field projection; synthetic auditd-format fixtures (labelled synthetic); 18 tests; CI on Python 3.10/3.12/3.13; queue, submission checklist · ce9f2f3 · tests: pass · skills: engineering:testing-strategy · next: 2. counterexample minimiser · blockers: target venue, VM for real captures
