@@ -4,6 +4,13 @@ Venue: IEEE TIFS (alternative IEEE TDSC); Keshav decided 4 Dec 2026 that all pap
 
 | Item | Status |
 |---|---|
+| Ethics: every rule in ETHICS_AND_INTEGRITY.md §1 met; *Ethical considerations* section in the paper (authorisation, data, disclosure, residual risk) | ❌ |
+| Author list and order agreed in writing (ICMJE); COI statement; AI-use statement naming every tool | ❌ – needs Keshav for author list |
+| Coordinated disclosure done for any vulnerability or blind spot found (dates recorded), or N/A stated | ❌ |
+| Pre-registered hypotheses and analysis plan before experiments; ≥3 independent runs; 95 % CIs and effect sizes; no benchmarking crimes | ❌ |
+| Similarity check (Turnitin/iThenticate via SRMIST) run on the final PDF | ❌ |
+| Internal constructive + adversarial reading (labelled in-project) done and fixes re-read; human reader (supervisor) before submission | ❌ |
+| Artifact: tagged release, pinned deps, one-command reproduction, figure/table → script map, DOI archive downloaded and checked | ❌ |
 | Length: full version ≤11 pages and condensed version 7–8 pages both build from one source (`\longonly`/`\shortonly`); page counts recorded here – see PAPER_LENGTH_PLAN.md | ❌ |
 | Official template and page limit applied (TIFS: IEEEtran journal, 10-pt; ≤13 pages first submission, ≤16 revised; supplementary ≤6 pages) | ❌ – apply when the paper skeleton is written (see docs/paper/IEEE_AUTHOR_GUIDELINES.md) |
 | Abstract 150–250 words, no abbreviations, equations or references | ❌ |
