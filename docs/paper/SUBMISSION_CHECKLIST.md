@@ -35,3 +35,4 @@ Venue: IEEE TIFS (alternative IEEE TDSC); Keshav decided 4 Dec 2026 that all pap
 ## Recorded 3 Dec 2026
 - Page counts: full 4, condensed 4 (IEEEtran journal). Template applied.
 - Abstract 210 words (TIFS 150–250), no equations or citations; it contains the abbreviation "eBPF" (a proper name; TIFS rule on abbreviations: to confirm).
+- Pre-registration: EXPERIMENT_PLAN.md drafted 3 Dec 2026; not frozen (Keshav fills the [Keshav: …] fields, then records date + commit).
