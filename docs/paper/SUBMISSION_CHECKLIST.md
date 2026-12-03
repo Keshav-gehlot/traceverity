@@ -31,3 +31,7 @@ Venue: IEEE TIFS (alternative IEEE TDSC); Keshav decided 4 Dec 2026 that all pap
 | Publication-quality figures | ⏳ – after experiments |
 | Every reference verified | ✅ for docs/REFERENCES.md entries (OpenAlex/arXiv, 2 Dec 2026); re-check before submission |
 | Title and abstract within limits | ❌ – after venue |
+
+## Recorded 3 Dec 2026
+- Page counts: full 4, condensed 4 (IEEEtran journal). Template applied.
+- Abstract 210 words (TIFS 150–250), no equations or citations; it contains the abbreviation "eBPF" (a proper name; TIFS rule on abbreviations: to confirm).
