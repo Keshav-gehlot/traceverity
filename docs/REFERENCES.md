@@ -66,6 +66,12 @@ Google Scholar result pages were read through a web scraper; ACM DL was searched
 - Query: [ACM DL] provenance audit Linux telemetry completeness eBPF auditd evaluation (no results)
 - Finding: Important close work: Michael et al. (ACSAC 2020) ask whether *reduced/approximated* audit logs still answer forensic questions correctly, and Mohammed et al. (2026 preprint) measure forensic sufficiency of telemetry sources including eBPF under tampering. Both evaluate telemetry for forensics, so TraceVerity cannot claim to be the first to do so. What remains distinctive: the 2-safety / paired-outcome framing with an independent outcome oracle, event-loss gating and minimised counterexamples. ALASTOR (Datta et al., USENIX Security 2022) also came up but is not indexed in OpenAlex — check it by hand.
 
+## 2021+ reference rule (9 Dec 2026)
+Keshav's rule: cite work from 2021 or later; an older entry stays only as the original source of an algorithm, technology or standard, or as named closest prior art. Superseded entries are commented in `docs/references.bib` and no longer cited; nothing was deleted.
+- Replaced: ma2016protracer → zeng2022shadewatcher (SHADEWATCHER, IEEE S&P 2022); hassan2018 → cheng2024kairos (Kairos, IEEE S&P 2024); milajerdi2019holmes → wang2022threatrace (THREATRACE, IEEE TIFS 2022). Metadata (authors, title, venue, year, DOI) checked against OpenAlex on 9 Dec 2026; the papers themselves were not read in full.
+- Kept as originals (13): sampath1995 and mckeeman1998 (differential testing), zeller2002 (delta debugging), barthe2004 and terauchi2005 (self-composition), clarkson2010 (hyperproperties), king2003backtracking, pohly2012hifi, gehani2012spade, bates2015lpm, pasquier2017camflow (provenance systems), chan2019provmark and michael2020 (closest prior art on provenance/audit evaluation).
+- Printed bibliography after the change: 23 entries, 10 from 2021+, 13 kept originals.
+
 ## Still to do before submission
 - [ ] Read Houssel et al. 2026 in full and state precisely how TraceVerity differs.
 - [ ] Search for *differential testing of audit/telemetry*, *eBPF security monitoring evasion* and *syscall tracing completeness* (USENIX Security, CCS, NDSS, S&P, RAID, DIMVA, FSI:DI, 2019–2026).

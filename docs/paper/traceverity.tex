@@ -31,7 +31,7 @@ Digital forensics, audit logging, Linux Audit, eBPF, differential testing, hyper
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{H}{ost} telemetry is evidence. Provenance-based investigation and intrusion detection systems reconstruct attacks from audit records~\cite{king2003backtracking,ma2016protracer,hassan2018,milajerdi2019holmes,inam2023sok}, and their conclusions are only as reliable as the records they read. If two executions with different real effects, for example a file overwritten versus left intact, produce identical telemetry, then no analysis built on that telemetry can tell an investigator which one happened.
+\IEEEPARstart{H}{ost} telemetry is evidence. Provenance-based investigation and intrusion detection systems reconstruct attacks from audit records~\cite{king2003backtracking,zeng2022shadewatcher,cheng2024kairos,wang2022threatrace,inam2023sok}, and their conclusions are only as reliable as the records they read. If two executions with different real effects, for example a file overwritten versus left intact, produce identical telemetry, then no analysis built on that telemetry can tell an investigator which one happened.
 
 Such blind spots exist. The ``Phantom attack'' showed that a race between when arguments are read for tracing and when the kernel uses them lets a process make Falco, eBPF probes and auditd record arguments the kernel never acted on~\CN. Michael et al.\ showed that approximated audit logs can lose forensic validity~\cite{michael2020}. ProvMark benchmarks what provenance recorders capture for a given behaviour~\cite{chan2019provmark}. Each of these either found a single blind spot by hand or compared recorders on behaviour chosen in advance. None \emph{searches} for executions whose outcomes differ but whose telemetry is the same.
 
@@ -135,7 +135,7 @@ eBPF monitor & \TBM{} & \TBM{} & \TBM{}\\
 \section{Related Work}\label{sec:related}
 \textbf{Provenance capture and benchmarking.} Whole-system recorders~\cite{pohly2012hifi,gehani2012spade,bates2015lpm,pasquier2017camflow} and ProvMark~\cite{chan2019provmark} capture and compare provenance. ProvMark compares recorders' outputs for the \emph{same} behaviour and has no outcome oracle. Houssel et al.\ study kernel telemetry options for security provenance~\cite{houssel2026}.
 \textbf{Forensic validity of telemetry.} Michael et al.\ assess approximated audit logs~\cite{michael2020}. Mohammed et al.\ (a preprint, not peer reviewed) measure forensic sufficiency in Kubernetes~\cite{mohammed2026k8s}. Inam et al.\ study configuration-based attacks and survey provenance auditing~\cite{inam2022config,inam2023sok}.
-\textbf{Users of telemetry.} These include attack investigation and provenance-based detection~\cite{king2003backtracking,ma2016protracer,hassan2018,milajerdi2019holmes,zipperle2022,bilot2023,yu2025pgaid}.
+\textbf{Users of telemetry.} These include attack investigation and provenance-based detection~\cite{king2003backtracking,zeng2022shadewatcher,cheng2024kairos,wang2022threatrace,zipperle2022,bilot2023,yu2025pgaid}.
 \textbf{Novelty boundary.} Targeted searches (OpenAlex, IEEE Xplore, Google Scholar, ACM DL; 2--4 Dec 2026) found no method that generates outcome-differing pairs to test telemetry. This was not a systematic review. If such work exists, the contribution narrows to the eBPF-versus-Audit comparison, the loss gate and the minimiser.
 
 \section{Ethical Considerations}
