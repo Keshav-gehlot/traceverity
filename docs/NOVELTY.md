@@ -33,5 +33,12 @@ The output is a catalogue of blind spots with minimal reproducers, for Linux Aud
   - eBPF security monitoring evasion blind spots syscall tracing
 - **Web:** eBPF/auditd TOCTOU evasion, Phantom attack.
 
+## Searches (10 Dec 2026)
+- **OpenAlex:**
+  - delta debugging minimization audit log telemetry counterexample (no relevant hit)
+  - differential testing system auditing provenance completeness
+- **Hit to read:** Chen, Wu, Haeberlen, Zhou and Loo, "The Good, the Bad, and the Differences: Better Network Diagnostics with Differential Provenance", ACM SIGCOMM 2016, doi:10.1145/2934872.2934910. It also reasons about pairs: it compares the provenance of a good and a bad event to diagnose network faults. It assumes the provenance is complete and doesn't test whether telemetry is faithful. Seen in OpenAlex search results only (title and metadata, not the paper itself). Pre-2021, so cite it only as named closest prior art. Read it in full under task 12.
+- Not reached: IEEE Xplore, Google Scholar and ACM DL (not searched this run). No result met the kill criterion. The claim is unchanged and remains a candidate claim.
+
 ## Kill criterion
 If a paper already generates outcome-differing execution pairs to test telemetry (any recorder), TraceVerity must narrow to the eBPF vs Audit comparison, the loss gate and the minimiser.
